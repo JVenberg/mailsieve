@@ -87,3 +87,24 @@ def test_execute_retries_per_user_rate_limit(monkeypatch):
     assert gmail.execute(Flaky([http_error(403, b'{"reason": "rateLimitExceeded"}'), http_error(429)])) == "ok"
     with pytest.raises(HttpError):
         gmail.execute(Flaky([http_error(403, b'{"reason": "insufficientPermissions"}')]))
+
+
+def test_body_drops_markup_but_keeps_words():
+    page = "<!DOCTYPE html><html><head><style>p{color:red}</style></head><body><!-- <b>note</b> --><p>Refill ready</p></body></html>"
+    assert gmail.body_text(msg(part("text/plain", page))) == "Refill ready"
+    text = "AMC Theatres &zwnj; &zwnj; Your order is confirmed .btn{color:#fff;margin:0} Tickets: 2 for the late show tonight"
+    assert gmail.body_text(msg(part("text/plain", text))) == (
+        "AMC Theatres Your order is confirmed Tickets: 2 for the late show tonight"
+    )
+
+
+def test_repeated_links_show_their_host_once():
+    text = "Shop now https://a.com/1 then again https://a.com/2 or somewhere else https://b.com/x"
+    assert gmail.body_text(msg(part("text/plain", text))) == "Shop now [a.com] then again or somewhere else [b.com]"
+
+
+def test_footer_holds_unsubscribe_wording_past_the_cut():
+    text = "Sale " * 100 + "You are receiving this email because you joined our list. Unsubscribe here."
+    footer = gmail.footer_text(text, 300)
+    assert "because you joined our list. Unsubscribe" in footer
+    assert gmail.footer_text("Short note. Unsubscribe", 300) == ""

@@ -88,16 +88,28 @@ def _parts(payload: dict):
         yield from _parts(p)
 
 
-STATE_VERSION = 4
+STATE_VERSION = 5
 UNSUB_LINK = re.compile(
     r"href=[\"'][^\"']*(unsubscribe|opt-?out|email-?preferences|manage-?preferences)"
     r"|>\s*(unsubscribe|opt[ -]?out|manage (your )?(email )?preferences)\b",
     re.IGNORECASE,
 )
 UNSUB_MAILTO = re.compile(r"mailto:[^\s\"'>]*\?subject=[^\"'>]*unsubscribe", re.IGNORECASE)
-JUNK_PLAIN = re.compile(r"bodyplain|html (e-?mail )?reader|^[^{}]{0,200}\{[^}]*:[^}]*\}", re.IGNORECASE)
+JUNK_PLAIN = re.compile(
+    r"bodyplain|@import|<!doctype|<html|<table|<div|html (e-?mail )?reader|^[^{}]{0,200}\{[^}]*:[^}]*\}", re.IGNORECASE
+)
 FILLER = re.compile("[\u00ad\u034f\u200b-\u200f\u2060\ufeff]")
 URL = re.compile(r"https?://([^/\s?#)\]>\"']+)[^\s)\]>\"']*", re.IGNORECASE)
+CSS = re.compile(
+    r"@import\s+url\([^)]*\)[^;]{0,40};?|@media[^{}]{0,200}\{|[.#]?[\w-]+(?:[.#:>*,][\w-]*)*\s*\{\s*[a-z-]+\s*:[^{}]*\}",
+    re.IGNORECASE,
+)
+TAGS = re.compile(r"<!--.*?-->|<(head|style|script)\b.*?</\1>|<!?/?[a-z][^>]*>", re.DOTALL | re.IGNORECASE)
+FOOTER = re.compile(
+    r"unsubscribe|opt[ -]?out|(manage|update|email) (your )?(email )?preferences"
+    r"|(receiv\w+|sent) (you )?this (e-?mail|message|because)",
+    re.IGNORECASE,
+)
 CATEGORIES = {"CATEGORY_PERSONAL", "CATEGORY_SOCIAL", "CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_FORUMS"}
 
 
@@ -114,16 +126,40 @@ def _bodies(msg: dict) -> tuple[str, str]:
 
 
 def _html_text(html_: str) -> str:
-    return html.unescape(re.sub(r"<(head|style|script).*?</\1>|<[^>]+>", " ", html_, flags=re.DOTALL | re.IGNORECASE))
+    return html.unescape(TAGS.sub(" ", html_))
+
+
+def _tidy(text: str) -> str:
+    return re.sub(r"\s+", " ", FILLER.sub("", CSS.sub(" ", html.unescape(text)))).strip()
+
+
+def _shrink_urls(text: str) -> str:
+    """Each link becomes its host, shown once per email."""
+    seen = set()
+
+    def host(m: re.Match) -> str:
+        name = m[1].lower()
+        if name in seen:
+            return ""
+        seen.add(name)
+        return f"[{m[1]}]"
+
+    return re.sub(r"\s+", " ", re.sub(r"<\s*>|\(\s*\)|\[\s*\]", "", URL.sub(host, text))).strip()
 
 
 def body_text(msg: dict) -> str:
     """Plain text body, taken from the HTML when the text/plain part is missing or junk. URLs shrink to their host."""
     plain, html_ = _bodies(msg)
-    plain = re.sub(r"\s+", " ", FILLER.sub("", plain)).strip()
-    if html_ and (len(plain) < 30 or JUNK_PLAIN.search(plain[:300])):
-        plain = re.sub(r"\s+", " ", FILLER.sub("", _html_text(html_))).strip()
-    return URL.sub(r"[\1]", plain)
+    raw = re.sub(r"\s+", " ", FILLER.sub("", plain)).strip()
+    if len(raw) < 30 or JUNK_PLAIN.search(raw[:300]):
+        plain = _html_text(html_ or plain)
+    return _shrink_urls(_tidy(plain))
+
+
+def footer_text(text: str, body_chars: int) -> str:
+    """The unsubscribe or why-you-got-this wording that falls after the body cut."""
+    m = FOOTER.search(text, body_chars)
+    return text[max(body_chars, m.start() - 150) : m.end() + 150] if m else ""
 
 
 def unsubscribe_via(msg: dict) -> str:
@@ -162,6 +198,7 @@ def summarize(msg: dict, body_chars: int) -> dict:
     """
     headers = {h["name"].lower(): h["value"] for h in msg["payload"].get("headers", [])}
     attachments = [p["filename"] for p in _parts(msg["payload"]) if p.get("filename")]
+    body = body_text(msg)
     category = next((c for c in msg.get("labelIds", []) if c in CATEGORIES), "")
     return {
         "from": headers.get("from", ""),
@@ -171,5 +208,6 @@ def summarize(msg: dict, body_chars: int) -> dict:
         "bulk_mail": bool(headers.get("list-unsubscribe") or headers.get("list-id")),
         "mailing_list": headers.get("list-id", ""),
         "attachments": attachments,
-        "body": body_text(msg)[:body_chars],
+        "body": body[:body_chars],
+        "footer": footer_text(body, body_chars),
     }

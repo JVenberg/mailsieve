@@ -34,7 +34,7 @@ questions:
       question: What kind of email is this?
       focus: >-
         Classify by the email's main purpose for the recipient, not every topic it mentions.
-        `gmail_category`, `bulk_mail`, `mailing_list` and `attachments` are hints; decide from `subject` and `body`.
+        `gmail_category`, `bulk_mail`, `mailing_list`, `footer` and `attachments` are hints; decide from `subject` and `body`.
         Promotions are always marketing, even from a bank, clinic, insurer, pharmacy, airline, landlord or other
         business the recipient uses; the broad types below never include promotional mail.
     criteria:
@@ -45,7 +45,8 @@ questions:
       security_alert:
         what: >-
           Reports account security activity that already happened, such as a new sign-in, a new or trusted
-          device, a blocked or suspicious attempt, Find My, access suspended, or account data shared with a third party.
+          device, a blocked or suspicious attempt, Find My, access suspended, account data shared with a
+          third party, or a company telling the recipient its data breach may have exposed their information.
         not_for: Emails whose purpose is delivering a code or link to complete a sign-in; settings changes the recipient made.
         examples: ["New sign-in to your Google Account", "New login to X from iPhone", "Unusual sign-in activity"]
       account_change:
@@ -128,7 +129,8 @@ questions:
         what: >-
           Promotion from a business, such as sales, deals, product launches, recommendations, loyalty offers,
           'we miss you', abandoned cart reminders, and a company's own product news, tips or 'what's new'
-          mailings and post-signup onboarding drips, even when called a newsletter.
+          mailings and post-signup onboarding drips, even when called a newsletter. Also newsletters, announcements
+          and leadership letters from a national association or a sport's governing body, such as USRowing.
         not_for: >-
           Newsletters people read for content, surveys, political or charity fundraising, announcements from
           groups the recipient belongs to; prescription refill, overdue-treatment or appointment reminders from
@@ -156,14 +158,14 @@ questions:
       community:
         what: >-
           Announcements, events and member discussion from a voluntary group the recipient belongs to, such as
-          clubs, teams, unions, alumni associations, a sport's governing body, neighborhood or hobby groups, and
+          clubs, teams, unions, alumni associations, neighborhood or hobby groups, and
           their mailing lists, including the group's own donation, Giving Tuesday or auction appeals to its members.
         not_for: >-
           Coursework, class or TA mailing lists and university administration (work_school); landlord, HOA or
           property management notices (service_notice); government or university compliance notices
           (government_legal); membership expiry, renewal or registration confirmations (account_change); charity
           donation appeals (fundraising); businesses promoting classes, memberships or events to the public
-          (marketing); letters or introductions from a national organization's CEO or leadership (marketing);
+          (marketing); newsletters, announcements and leadership letters from a national association or a sport's governing body (marketing);
           platform alerts such as lost-pet registries or forum digests (app_notification).
         examples: ["Green Lake Crew practice schedule", "Vote on regatta dates", "cs-graduating mailing list", "GLC - Coxswain Fund Request", "GLC Masters News", "Alumni Now Newsletter - February"]
       political:
@@ -293,9 +295,9 @@ questions:
     criteria:
       "true": >-
         A credit score is ready, increased, decreased or changed; a monthly credit report, monitoring or
-        dark-web scan summary; a generic 'you have new alerts, sign in to see them' notice; credit tips.
+        all-clear dark-web scan summary; a generic 'you have new alerts, sign in to see them' notice; credit tips.
       "false": >-
-        Names a specific new inquiry, new account, lender viewing the report, fraud alert, identity theft,
+        Reports personal information found on the dark web; names a specific new inquiry, new account, lender viewing the report, fraud alert, identity theft,
         freeze or lock change, or anything the recipient must act on; any bank, card or loan statement,
         transfer, payment or tax document.
 
@@ -307,7 +309,7 @@ questions:
       "true": It only reports a sign-in, device or change and tells the recipient to act only if it was not them.
       "false": >-
         The recipient must click, approve, authorize or confirm for the sign-in to go through, or it reports a
-        blocked or suspicious attempt, a locked account or fraud, or asks the recipient to confirm, deny or take
+        blocked or suspicious attempt, a locked account, fraud or a data breach, or asks the recipient to confirm, deny or take
         an action beyond a generic 'if this wasn't you' footer.
 
   receipt_done:
@@ -316,12 +318,13 @@ questions:
       Is this a record of something already paid or delivered, with no booking, trip, event or appointment still ahead?
     criteria:
       "true": >-
-        A completed purchase, payment, renewal, refund, ride or visit, including an order confirmation for goods
-        or food already paid for that are still to ship, arrive or be picked up today. Return policies, warranty
+        A completed purchase, payment, renewal, refund, ride or visit, including an order confirmation with a
+        total for goods that are still to ship or arrive on any day, food being delivered or picked up the same day,
+        and a payment confirmation whose status is authorized or processing. Return policies, warranty
         notes, 'keep this for your records', auto-renewal reminders and links to manage a subscription do not
         make it incomplete.
       "false": >-
-        The recipient still has to pay, submit a form or pick something up for this transaction (a future
+        The recipient still has to pay, submit a form or collect something in person on a later day for this transaction (a future
         renewal or next billing date does not count); a ticket, itinerary, reservation or appointment for a
         future date; or a signed contract, lease, waiver, certificate, license or closing document.
 
@@ -345,7 +348,8 @@ questions:
       Is this a mailing the recipient could stop by unsubscribing, without losing any receipts,
       account, security or service emails they need?
     criteria:
-      "true": Promotional, survey, political, fundraising or rewards-offer mail sent to a list.
+      "true": Promotional, survey, review-request, political, fundraising or rewards-offer mail sent to a list,
+        including a software company's product news, blog roundups and changelogs, and bulk mail from a national association.
       "false": >-
         Transactional, account, security, legal or personal mail, or mail whose unsubscribe would also stop
         needed notices. Also: mail from a club, team, school, course or alumni list the recipient belongs to;
@@ -363,9 +367,9 @@ questions:
     criteria:
       "true": >-
         Sales, deals, offers, onboarding nudges, product tips or news, loyalty offers, and requests to rate,
-        review or take a survey, including ones offering a prize for answering.
+        review or take a survey, including ones that name the product bought or offer points or a prize for answering.
       "false": >-
-        It also carries a receipt, order, booking, account, payment, security, legal, medical or appointment
+        It also carries a receipt, order confirmation or status, booking, account, payment, security, legal, medical or appointment
         detail; a gift card, credit, certificate or reward the recipient has already earned; a change to the
         terms, fees, benefits or rules of an account, card or membership the recipient holds; or a message
         written by a person.
