@@ -108,3 +108,16 @@ def test_footer_holds_unsubscribe_wording_past_the_cut():
     footer = gmail.footer_text(text, 300)
     assert "because you joined our list. Unsubscribe" in footer
     assert gmail.footer_text("Short note. Unsubscribe", 300) == ""
+
+
+def test_modify_uses_the_cheap_call_for_one_message():
+    from unittest.mock import MagicMock
+
+    messages = MagicMock()
+    svc = MagicMock()
+    svc.users().messages.return_value = messages
+    gmail.modify(svc, ["a"], add=["L"])
+    messages.modify.assert_called_once_with(userId="me", id="a", body={"addLabelIds": ["L"], "removeLabelIds": []})
+    messages.batchModify.assert_not_called()
+    gmail.modify(svc, ["a", "b"], remove=["INBOX"])
+    assert messages.batchModify.call_args.kwargs["body"]["ids"] == ["a", "b"]

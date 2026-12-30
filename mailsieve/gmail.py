@@ -5,6 +5,7 @@ import email.utils
 import html
 import json
 import os
+import random
 import re
 import time
 from pathlib import Path
@@ -42,13 +43,13 @@ def _retryable(e: HttpError) -> bool:
 
 
 def execute(request):
-    for attempt in range(8):
+    for attempt in range(12):
         try:
             return request.execute()
         except HttpError as e:
-            if not _retryable(e) or attempt == 7:
+            if not _retryable(e) or attempt == 11:
                 raise
-            time.sleep(2**attempt)
+            time.sleep(min(2**attempt, 30) * random.uniform(0.5, 1))
 
 
 def search(svc, query: str, limit: int | None = None) -> list[str]:
@@ -74,9 +75,14 @@ def label_ids(svc, names: list[str], hidden: tuple[str, ...] = ()) -> dict[str, 
 
 
 def modify(svc, ids: list[str], add: list[str] = (), remove: list[str] = ()) -> None:
+    messages = svc.users().messages()
+    if len(ids) == 1:  # a tenth of batchModify's quota cost
+        body = {"addLabelIds": list(add), "removeLabelIds": list(remove)}
+        execute(messages.modify(userId="me", id=ids[0], body=body))
+        return
     for i in range(0, len(ids), 1000):
         body = {"ids": ids[i : i + 1000], "addLabelIds": list(add), "removeLabelIds": list(remove)}
-        execute(svc.users().messages().batchModify(userId="me", body=body))
+        execute(messages.batchModify(userId="me", body=body))
 
 
 def _decode(data: str) -> str:
