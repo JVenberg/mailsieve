@@ -10,7 +10,8 @@ from . import gmail, jev
 from .cache import open_cache
 from .config import Config, Rule, matches, matching, referenced
 
-SEEN = "mailsieve/seen"
+SEEN = "Mailsieve/Seen"
+PARENTS = {"hidden": "Mailsieve", "visible": "Unsubscribe"}
 PENDING_WINDOW = "newer_than:3d"
 
 
@@ -36,7 +37,7 @@ def action_label(rule: Rule, facts: dict | None = None) -> str:
     acts on them; unsubscribe is a visible to-do label named for how to unsubscribe."""
     if rule.action == "unsubscribe":
         return UNSUBSCRIBE[(facts or {}).get("unsubscribe", "link")]
-    return f"mailsieve/{rule.name}"
+    return f"Mailsieve/{rule.action.capitalize()} {rule.name.replace('_', ' ')}"
 
 
 def ask(cache, cfg: Config, mid: str, state: dict, qids: list[str]) -> tuple[dict, int]:
@@ -93,9 +94,9 @@ def classify(
     cache = cache or open_cache()
     query = query or f"in:inbox {PENDING_WINDOW}"
     ids = gmail.search(svc, f"{query} -{label_query(SEEN)} {guard(cfg)}", limit)
-    hidden = [SEEN] + [action_label(r) for r in cfg.rules if r.action in ("archive", "trash")]
+    hidden = [PARENTS["hidden"], SEEN] + [action_label(r) for r in cfg.rules if r.action in ("archive", "trash")]
     visible = {r.label for r in cfg.rules if r.label} | set(cfg.type_labels.values())
-    visible |= set(UNSUBSCRIBE.values()) | {MIXED_SENDER}
+    visible |= set(UNSUBSCRIBE.values()) | {MIXED_SENDER, PARENTS["visible"]}
     names = hidden + sorted(visible)
     labels = {} if dry_run else gmail.label_ids(svc, names, hidden=tuple(hidden))
     local = threading.local()

@@ -129,10 +129,11 @@ questions:
         what: >-
           Promotion from a business, such as sales, deals, product launches, recommendations, loyalty offers,
           'we miss you', abandoned cart reminders, and a company's own product news, tips or 'what's new'
-          mailings and post-signup onboarding drips, even when called a newsletter. Also newsletters, announcements
-          and leadership letters from a national association or a sport's governing body, such as USRowing.
+          mailings and post-signup onboarding drips, even when called a newsletter. Also CEO or leadership
+          letters and introductions from a national association or a sport's governing body.
         not_for: >-
-          Newsletters people read for content, surveys, political or charity fundraising, announcements from
+          Newsletters, highlights, results, schedules and event news from a club, team or sport's governing body, even
+          when they include a few offers or sponsors (community); newsletters people read for content, surveys, political or charity fundraising, announcements from
           groups the recipient belongs to; prescription refill, overdue-treatment or appointment reminders from
           a pharmacy, clinic or vet the recipient uses; promotional credits or coupons attached to a specific
           order; loyalty, status or benefit notices about the recipient's own account (points balance or
@@ -158,16 +159,17 @@ questions:
       community:
         what: >-
           Announcements, events and member discussion from a voluntary group the recipient belongs to, such as
-          clubs, teams, unions, alumni associations, neighborhood or hobby groups, and
-          their mailing lists, including the group's own donation, Giving Tuesday or auction appeals to its members.
+          clubs, teams, unions, alumni associations, a sport's governing body, neighborhood or hobby groups, and
+          their mailing lists, including monthly newsletters, race highlights and results, regatta schedules, membership, insurance, rule or member-platform changes, and
+          the group's own donation, Giving Tuesday or auction appeals to its members.
         not_for: >-
           Coursework, class or TA mailing lists and university administration (work_school); landlord, HOA or
           property management notices (service_notice); government or university compliance notices
           (government_legal); membership expiry, renewal or registration confirmations (account_change); charity
           donation appeals (fundraising); businesses promoting classes, memberships or events to the public
-          (marketing); newsletters, announcements and leadership letters from a national association or a sport's governing body (marketing);
+          (marketing); letters or introductions from a national organization's CEO or leadership, and its merchandise or sponsor offers (marketing);
           platform alerts such as lost-pet registries or forum digests (app_notification).
-        examples: ["Green Lake Crew practice schedule", "Vote on regatta dates", "cs-graduating mailing list", "GLC - Coxswain Fund Request", "GLC Masters News", "Alumni Now Newsletter - February"]
+        examples: ["Green Lake Crew practice schedule", "Vote on regatta dates", "cs-graduating mailing list", "GLC - Coxswain Fund Request", "GLC Masters News", "Your USRowing Monthly Newsletter", "National Championships highlights and more", "Alumni Now Newsletter - February"]
       political:
         what: Political campaigns, parties, PACs and advocacy groups asking for donations, signatures, votes or polls.
         not_for: Government agencies, ballots or official election notices.
@@ -349,12 +351,14 @@ questions:
       account, security or service emails they need?
     criteria:
       "true": Promotional, survey, review-request, political, fundraising or rewards-offer mail sent to a list,
-        including a software company's product news, blog roundups and changelogs, and bulk mail from a national association.
+        including a software company's product news, blog roundups and changelogs. Also ads, general tips and
+        CEO or leadership letters from a bank, insurer, national association or other organization the recipient uses, even when they greet
+        the recipient by name or show a member number.
       "false": >-
         Transactional, account, security, legal or personal mail, or mail whose unsubscribe would also stop
         needed notices. Also: mail from a club, team, school, course or alumni list the recipient belongs to;
-        posts or newsletters the recipient subscribed to read; a sender that also delivers statements, claims,
-        bills, receipts or appointment notices (banks, lenders, pharmacies, insurers, landlords, clinics);
+        posts or newsletters the recipient subscribed to read; a statement, claim, bill, receipt, policy
+        or appointment notice about the recipient's own account;
         account, loyalty or benefit notices (status, certificates, passes, points, credits) even when phrased
         as good news; practical details (doors, parking, entry, schedule) for a ticket, booking or appointment
         the recipient holds.

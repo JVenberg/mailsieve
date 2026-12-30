@@ -66,7 +66,7 @@ uv run python -m mailsieve classify --dry-run --query "in:inbox newer_than:14d"
 uv run python -m mailsieve sweep --dry-run
 ```
 
-New mail is classified as it arrives. To run the rules over your whole mailbox once (about $0.10 per
+New mail is classified as it arrives. To run the rules over your whole mailbox once (about $0.12 per
 1,000 emails; resumable, already-seen mail is skipped), backfill and then sweep:
 
 ```sh
@@ -83,7 +83,7 @@ Cloud Scheduler (hourly) ──► Cloud Run /sweep    catch-up classify, delaye
 ```
 
 - Every decision is one structured JSON log line (message id, sender, subject, Jev's answers, rule), so
-  Cloud Logging is the audit trail. A hidden `mailsieve/seen` label prevents paying twice for one message.
+  Cloud Logging is the audit trail. A hidden `Mailsieve/Seen` label prevents paying twice for one message.
 - Cloud Run requires an OIDC token: only the invoker service account (Pub/Sub, Scheduler) can call it.
 - CI runs ruff, pytest and gitleaks. Merges to `main` deploy via GitHub Actions with Workload Identity
   Federation (no stored GCP keys). Set the repo variable `DRY_RUN=1` to deploy in log-only mode.

@@ -213,3 +213,10 @@ def test_type_labels_must_name_real_types(tmp_path):
     path.write_text(config.RULES_PATH.read_text().replace("  other: Other\n", "  nope: Other\n"))
     with pytest.raises(ValueError, match="unknown email types"):
         config.load(path)
+
+
+def test_action_labels_say_what_happens():
+    rules = {r.name: r for r in config.load().rules}
+    assert engine.action_label(rules["credit_scores"]) == "Mailsieve/Trash credit scores"
+    assert engine.action_label(rules["receipts"]) == "Mailsieve/Archive receipts"
+    assert engine.action_label(rules["unwanted"], {"unsubscribe": "email"}) == "Unsubscribe/Email"
