@@ -17,7 +17,7 @@
 #   {fact.unsubscribe: [gmail, email]}       fact computed in code: how to unsubscribe (gmail|email|link|none)
 #   {all: [...]} / {any: [...]}              combine
 
-model: "~typesafe/jev-latest"
+model: "typesafe/jev-1.16-20261216"
 body_chars: 1500
 
 # An unsubscribe mark also gets "Unsubscribe/Mixed sender" when the same address has sent these types,
@@ -100,13 +100,15 @@ questions:
           Banking, credit, investment and tax information, such as tax documents,
           trade confirmations, transfers, deposits and money received (Zelle, Venmo), regulatory disclosures and
           rate changes, credit score updates, credit report or credit inquiry alerts, and correspondence from the recipient's lender,
-          advisor or fund manager about their loan or account.
+          advisor or fund manager about their loan or account. Also everything about buying, selling or
+          refinancing a home from an escrow, title or mortgage company or closing coordinator, including
+          documents to sign, loan approval milestones and closing congratulations.
         not_for: >-
           Periodic statements and account summaries (statement), any statement that shows a payment due
           date and amount (bill_due); purchase receipts; new card, PIN,
           application status or account opened (account_change); bank marketing, including rewards or points
           summaries that mainly promote offers.
-        examples: ["Your 1099 is available", "New inquiry on your credit report", "Trade confirmation", "Your credit score has changed"]
+        examples: ["Your 1099 is available", "New inquiry on your credit report", "Trade confirmation", "Your credit score has changed", "Escrow opening package to sign", "Your loan is cleared to close"]
       booking:
         what: >-
           A reservation, ticket, itinerary or appointment, including confirmations, reminders, check-in, changes
@@ -143,10 +145,10 @@ questions:
           know-before-you-go details for an event the recipient has tickets to (booking).
         examples: ["30% off this weekend", "New in Claude Code", "Your cart is waiting", "Member benefits: 3 months of Nitro", "Tips to get more out of Zoom", "Earn double points this week"]
       survey:
-        what: Asks for feedback, a rating, a review or a survey response about a product, service or purchase, or recruits for a paid research study or screener.
+        what: Asks for feedback, a rating, a review or a survey response about a product, service or purchase, or recruits for a paid consumer research study or screener.
         not_for: >-
           Votes or polls within a club or community the recipient belongs to; ratings of a specific support
-          ticket or case; course evaluations; feedback tied to a booking the recipient made; an order or
+          ticket or case; medical or public health studies (health); course evaluations; feedback tied to a booking the recipient made; an order or
           delivery notice that also asks for a rating.
         examples: ["How did we do?", "Rate your recent order", "We value your insights"]
       newsletter:
@@ -189,7 +191,8 @@ questions:
           sent the recipient through a merchant.
         not_for: >-
           Templated or bulk mail, even when personalised; help-desk ticket threads (support_ticket); out-of-office
-          replies (app_notification); notices sent to all residents or members; strangers offering money, jobs
+          replies (app_notification); notices sent to all residents or members; home purchase, escrow, mortgage
+          and closing messages (finance); strangers offering money, jobs
           or asking to move to another channel (spam_scam).
         examples: ["Hey, are you free Saturday?", "Fwd: photos from the trip"]
       work_school:
@@ -199,14 +202,15 @@ questions:
         not_for: >-
           Generic job-board marketing and career-fair blasts, job offers from strangers on free-mail or unrelated
           domains (spam_scam), research study recruitment
-          and screeners (survey), campus system notifications (app_notification), housing and landlord mail.
+          and screeners (survey, or health for medical studies), campus system notifications (app_notification), housing and landlord mail.
         examples: ["Interview scheduling", "Your application to Acme", "Homework 3 feedback"]
       health:
         what: >-
           The recipient's own or their pet's healthcare: medical, dental, vision or vet appointments and
           reminders, visit summaries, test results, messages waiting in a patient portal, prescriptions, refill
           reminders and pharmacy orders, co-pay or patient-support cards and programs, and health insurance
-          claims, explanations of benefits, coverage and ID cards.
+          claims, explanations of benefits, coverage and ID cards. Also medical or public health research
+          studies, such as Covid testing: invitations to take part, check-ins and results.
         not_for: >-
           Health marketing, such as wellness tips, savings or enrollment offers, drug manufacturer programs and
           insurer, pharmacy or clinic newsletters and promotions (marketing); medical bills with an amount due
@@ -215,12 +219,12 @@ questions:
       government_legal:
         what: >-
           Government, court and legal matters with civic or legal weight, such as jury duty, court or agency
-          accounts, benefits, taxes owed to an agency, voting and ballots, and lease, contract or closing
+          accounts, benefits, taxes owed to an agency, voting and ballots, and lease or contract
           documents to sign or already signed.
         not_for: >-
           Agency news bulletins (newsletter); law firm, legal service or government program promotions
           (marketing); bills with an amount due (bill_due); address or enrollment confirmations the recipient
-          requested (account_change); healthcare (health).
+          requested (account_change); healthcare (health); home purchase, escrow and closing documents (finance).
         examples: ["King County District Court account details", "Your ballot has been mailed", "Signing complete: lease agreement", "Jury summons"]
       social:
         what: Notifications from social networks and community platforms about activity, such as likes, comments, follows, mentions, messages, friend suggestions.
