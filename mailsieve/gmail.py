@@ -63,11 +63,12 @@ def search(svc, query: str, limit: int | None = None) -> list[str]:
 
 
 def label_ids(svc, names: list[str], hidden: tuple[str, ...] = ()) -> dict[str, str]:
-    """Label name -> id, creating missing labels; `hidden` ones stay out of the Gmail sidebar."""
+    """Label name -> id, creating missing labels; `hidden` ones stay out of the sidebar and message list."""
     existing = {lb["name"]: lb["id"] for lb in execute(svc.users().labels().list(userId="me"))["labels"]}
     for name in names:
         if name not in existing:
-            body = {"name": name, "labelListVisibility": "labelHide" if name in hidden else "labelShow"}
+            shown = ("labelHide", "hide") if name in hidden else ("labelShow", "show")
+            body = {"name": name, "labelListVisibility": shown[0], "messageListVisibility": shown[1]}
             existing[name] = execute(svc.users().labels().create(userId="me", body=body))["id"]
     return {n: existing[n] for n in names}
 
