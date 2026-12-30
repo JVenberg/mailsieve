@@ -32,6 +32,9 @@ The defaults in [`mailsieve/rules.yaml`](mailsieve/rules.yaml):
 | promos | marketing, survey | only a promotion or feedback request | Ads (on confirm) | trash after 7d |
 | spam | spam_scam | junk, scam or impostor | Spam? (on confirm) | label only |
 
+Delays count from when mailsieve labeled the email, not when it was sent, so backfilled old mail gets the
+full wait too. Marked mail with no recorded time starts its wait at the next sweep.
+
 Unsubscribe labels say how: Gmail (one-click, Gmail's own Unsubscribe button), Email (send to a mailto
 address) or Link (visit a page).
 
@@ -67,7 +70,7 @@ uv run python -m mailsieve sweep --dry-run
 ```
 
 New mail is classified as it arrives. To run the rules over your whole mailbox once (about $0.12 per
-1,000 emails; resumable, already-seen mail is skipped), backfill and then sweep:
+1,000 emails; resumable, already-seen mail is skipped), backfill, then sweep once the delays have passed:
 
 ```sh
 uv run python -m mailsieve classify --all --workers 12 --dry-run   # preview

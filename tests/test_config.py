@@ -220,3 +220,52 @@ def test_action_labels_say_what_happens():
     assert engine.action_label(rules["credit_scores"]) == "Mailsieve/Trash credit scores"
     assert engine.action_label(rules["receipts"]) == "Mailsieve/Archive receipts"
     assert engine.action_label(rules["unwanted"], {"unsubscribe": "email"}) == "Unsubscribe/Email"
+
+
+@pytest.fixture
+def swept(monkeypatch):
+    """Gmail stand-in: one marked email per id under the receipts rule; records modify calls."""
+    calls = []
+    marked = {"Mailsieve/Archive receipts": ["old", "new", "unknown"]}
+    find = lambda svc, q, limit=None: next((ids for name, ids in marked.items() if name in q), [])
+    monkeypatch.setattr(engine.gmail, "search", find)
+    monkeypatch.setattr(engine.gmail, "modify", lambda svc, ids, add=(), remove=(): calls.append((ids, list(remove))))
+    return calls
+
+
+def test_sweep_waits_from_when_mail_was_marked(cfg, tmp_path, swept):
+    from mailsieve.cache import SqliteCache
+
+    day, now = 86400, 100 * 86400
+    c = SqliteCache(tmp_path / "a.db")
+    c.mark(["old"], now - 8 * day)
+    c.mark(["new"], now - 6 * day)
+
+    assert engine.sweep(None, cfg, dry_run=True, now=now, cache=c)["receipts"] == 1
+    assert swept == [] and "unknown" not in c.marked_at(["unknown"])
+
+    engine.sweep(None, cfg, now=now, cache=c)
+    assert swept == [(["old"], ["INBOX"])]
+    assert c.marked_at(["unknown"]) == {"unknown": now}
+
+    engine.sweep(None, cfg, now=now + 7 * day, cache=c)
+    assert swept[-1][0] == ["old", "new", "unknown"]
+
+
+@pytest.mark.parametrize("a, recorded", [(answers("receipt", receipt_done=0.9), True), (answers("health"), False)])
+def test_classify_records_when_mail_was_marked(cfg, monkeypatch, tmp_path, a, recorded):
+    from mailsieve.cache import SqliteCache
+
+    c = SqliteCache(tmp_path / "a.db")
+    monkeypatch.setattr(c, "get", FixedCache(a).get)
+    msg = {"id": "m", "internalDate": "0", "labelIds": ["INBOX"], "payload": {"headers": [], "mimeType": "text/plain"}}
+    monkeypatch.setattr(engine.gmail, "search", lambda *args: ["m"])
+    monkeypatch.setattr(engine.gmail, "execute", lambda request: msg)
+    monkeypatch.setattr(engine.gmail, "label_ids", lambda svc, names, hidden=(): {n: n for n in names})
+    monkeypatch.setattr(engine.gmail, "modify", lambda *args, **kwargs: None)
+    from unittest.mock import MagicMock
+
+    engine.classify(MagicMock(), cfg, dry_run=True, cache=c)
+    assert c.marked_at(["m"]) == {}
+    engine.classify(MagicMock(), cfg, cache=c)
+    assert ("m" in c.marked_at(["m"])) == recorded

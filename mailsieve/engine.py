@@ -132,6 +132,8 @@ def classify(
                 add.append(labels[d["label"]])
             if d["confirmed"] and rule.action:
                 add.append(labels[action_label(rule, facts)])
+                if rule.action in ("archive", "trash"):
+                    cache.mark([mid], time.time())
                 if rule.action == "unsubscribe" and facts["mixed_sender"]:
                     add.append(labels[MIXED_SENDER])
             now = d["confirmed"] and rule.action == "archive" and rule.after_seconds == 0
@@ -142,17 +144,26 @@ def classify(
         return list(pool.map(one, ids))
 
 
-def sweep(svc, cfg: Config, dry_run: bool = False, now: float | None = None) -> dict[str, int]:
-    """Archive or trash mail whose action was confirmed, once it is older than its rule's `after`."""
+def sweep(svc, cfg: Config, dry_run: bool = False, now: float | None = None, cache=None) -> dict[str, int]:
+    """Archive or trash mail once its rule's `after` has passed since it was marked.
+
+    Marked mail with no recorded time (e.g. backfilled from another machine) starts its wait now.
+    """
+    cache = cache or open_cache()
     now = now or time.time()
     counts = {}
     for rule in cfg.rules:
         if rule.action not in ("archive", "trash"):
             continue
-        cutoff = int(now) - rule.after_seconds
         where = "-in:trash" if rule.action == "trash" else "in:inbox"
-        ids = gmail.search(svc, f"{label_query(action_label(rule))} {where} before:{cutoff} {guard(cfg)}")
-        log("sweep", rule=rule.name, action=rule.action, count=len(ids), ids=ids, dry_run=dry_run)
+        marked = gmail.search(svc, f"{label_query(action_label(rule))} {where} {guard(cfg)}")
+        times = cache.marked_at(marked)
+        unknown = [i for i in marked if i not in times]
+        if unknown and not dry_run:
+            cache.mark(unknown, now)
+        ids = [i for i in marked if times.get(i, now) + rule.after_seconds <= now]
+        waiting = len(marked) - len(ids)
+        log("sweep", rule=rule.name, action=rule.action, count=len(ids), waiting=waiting, ids=ids, dry_run=dry_run)
         if ids and not dry_run:
             if rule.action == "trash":
                 gmail.modify(svc, ids, add=["TRASH"])

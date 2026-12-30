@@ -8,7 +8,7 @@
 #   label:   Gmail label applied when `when` matches (or only once confirmed, with `label_on: confirm`)
 #   action:  archive | trash | unsubscribe (labels Unsubscribe/Gmail, /Email or /Link by method)
 #   confirm: safety check, asked only after `when` matched; the action happens only if it passes
-#   after:   archive/trash wait this long (24h, 7d; 0h archives at classify time); unsubscribe is marked immediately
+#   after:   archive/trash wait this long after labeling (24h, 7d; 0h archives at classify time); unsubscribe is marked immediately
 #
 # Condition syntax (when/confirm):
 #   {question: option} / {question: [a, b]}  choice picked one of these
