@@ -41,9 +41,9 @@ questions:
         residents (service_notice), never work, even when signed by a manager.
     criteria:
       login_code:
-        what: Delivers a one-time code or link the recipient uses to sign in, verify an email or device, confirm a new account, or reset a password.
-        not_for: Alerts that a sign-in already happened, password-changed notices, welcome emails, package pickup codes, promo codes, account or registration details from a court or agency, invitations or reminders to set up or activate an account or portal and registration confirmations (account_change, or health for a clinic's portal), requests or reminders to verify identity with an ID or documents.
-        examples: ["Your verification code is 482913", "Sign in to Slack (magic link)", "Reset your password", "Confirm your email address", "Approve this new device"]
+        what: Delivers a one-time code or link the recipient uses to sign in, verify an email or device, confirm or activate an account they just signed up for, confirm a mailing list sign-up, or reset a password.
+        not_for: Alerts that a sign-in already happened, password-changed notices, welcome emails, package pickup codes, promo codes, account or registration details from a court or agency, invitations or reminders to create or finish setting up an account or portal and notices that registration is complete (account_change, or health for a clinic's portal), requests or reminders to verify identity with an ID or documents.
+        examples: ["Your verification code is 482913", "Sign in to Slack (magic link)", "Reset your password", "Confirm your email address", "Account activation: click to validate your email", "Confirm your subscription", "Approve this new device"]
       security_alert:
         what: >-
           Reports account security activity that already happened, such as a new sign-in, a new or trusted
