@@ -37,6 +37,8 @@ questions:
         `gmail_category`, `bulk_mail`, `mailing_list`, `footer` and `attachments` are hints; decide from `subject` and `body`.
         Promotions are always marketing, even from a bank, clinic, insurer, pharmacy, airline, landlord or other
         business the recipient uses; the broad types below never include promotional mail.
+        Mail to 'everyone' about an apartment building, its garage, leases or neighborhood is a landlord writing to
+        residents (service_notice), never work, even when signed by a manager.
     criteria:
       login_code:
         what: Delivers a one-time code or link the recipient uses to sign in, verify an email or device, confirm a new account, or reset a password.
@@ -55,17 +57,17 @@ questions:
           email, address or payment method updated, a digital wallet card added or removed, account created or closed, subscription cancelled, paused
           or set not to renew, membership expired or renewed, autopay set up, and government portal
           confirmations such as address changes or enrollment approvals. Also a new subscription, membership or workspace
-          that has just started, an invitation to activate or finish setting up an account, and asks to verify
+          that has just started or ended, even when the email also lists its features, a change to what the recipient's current plan is called or includes, an invitation to activate or finish setting up an account, and asks to verify
           identity, log in, add money or update details or the account will be closed.
         not_for: >-
           A subscription renewed at a stated price (receipt), codes or links still to be used, sign-in, new device or trusted device alerts, terms or policy
-          updates, welcome or onboarding emails that mainly promote features or tips (marketing), a clinic's patient portal (health), home loan applications (finance), messages
+          updates, welcome emails for a free sign-up or mailing list and later onboarding tips (marketing), a clinic's patient portal (health), home loan applications (finance), messages
           written by staff (personal).
         examples: ["Your password was changed", "Two-factor authentication enabled", "Your subscription has been cancelled", "Your account is created", "Your brokerage account is open and funded", "Action required: verify your developer account"]
       receipt:
         what: >-
           A receipt or confirmation for a purchase, payment, donation, refund, ride, delivery order or
-          subscription renewal that is already complete, a restaurant or takeout order confirmation, including airline and event-ticket receipts that list
+          subscription renewal that is already complete, a bank confirming a card or loan payment the recipient made, a restaurant or takeout order confirmation, including airline and event-ticket receipts that list
           fare and payment.
         not_for: >-
           Bills still due, shipping updates, emails that deliver the tickets themselves (booking), movie ticket orders and parking reservations (booking), booking confirmations without amounts charged, statements, signed
@@ -145,7 +147,7 @@ questions:
           team gear, swag or uniform orders (community); an instructor or local program inviting past students to its next class (community); newsletters people read for content, surveys, political or charity fundraising, announcements from
           groups the recipient belongs to; prescription refill, overdue-treatment or appointment reminders from
           a pharmacy, clinic or vet the recipient uses; promotional credits or coupons attached to a specific
-          order; a dental or medical office's reminder to update insurance details (service_notice); loyalty, status or benefit notices about the recipient's own account (points balance or
+          order; a dental or medical office's reminder about its patients' insurance benefits or details (service_notice); loyalty, status or benefit notices about the recipient's own account (points balance or
           expiring, certificates, passes); back-in-stock or waitlist notices the recipient requested;
           saved-search alerts (homes, jobs); firmware or product-update notices for owned products; a card,
           reward or benefit issued to the recipient and ready to use (co-pay card, member rewards to spend);
@@ -207,12 +209,12 @@ questions:
         examples: ["Hey, are you free Saturday?", "Fwd: photos from the trip"]
       work_school:
         what: >-
-          Work, coursework, research, job applications, and recruiters writing about a specific role, including
+          The recipient's own job, coursework or research, job applications, and recruiters writing about a specific role, including
           cold outreach from a recruiter at a company's own domain.
         not_for: >-
           Generic job-board marketing and career-fair blasts, job offers from strangers on free-mail or unrelated
           domains (spam_scam), research study recruitment
-          and screeners (survey, or health for medical studies), campus system notifications (app_notification), housing, landlord and building manager mail (service_notice, or personal when about the recipient alone).
+          and screeners (survey, or health for medical studies), campus system notifications (app_notification), anything from the manager of an apartment building where the recipient lives, whose 'everyone' is the residents, not coworkers (service_notice).
         examples: ["Interview scheduling", "Your application to Acme", "Homework 3 feedback"]
       health:
         what: >-
@@ -247,17 +249,18 @@ questions:
           keep an account or data; changes to a loyalty program's rules or benefits; security advisories about
           vulnerabilities that the service's users or developers must act on. Also any message a landlord,
           apartment building manager or clinic writes to all residents or patients, even when written informally (hours, closures, moves,
-          maintenance, nearby construction, building rules, lease compliance, asking patients to report insurance changes before a visit, lobby events and
+          maintenance, nearby construction, building rules, lease compliance, telling patients their insurance benefits reset or expire or asking them to report coverage changes, lobby events and
           free food for residents, a hospital's required financial assistance notice).
         not_for: >-
           New features, launches, tips, general security tips, CEO letters, rebrands and 'what's new' mail, which are
           marketing or newsletter even when framed as an important update; anything about the recipient's own
           account, project or subscription only (account_change or app_notification); regulatory disclosures
           from a bank or broker (finance).
-        examples: ["We're updating our Terms of Service", "Your plan price is changing", "Scheduled maintenance", "Office closed Monday for the holiday", "Good morning residents, a reminder about the garage", "We've moved to a new location"]
+        examples: ["We're updating our Terms of Service", "Your plan price is changing", "Scheduled maintenance", "Office closed Monday for the holiday", "Good morning everyone, a reminder about the garage (from an apartment manager)", "Construction noise near the building", "A new train station is opening by our building", "We've moved to a new location"]
       support_ticket:
         what: >-
-          A customer support or warranty case the recipient opened: request received auto-replies, replies from
+          A customer support or warranty case or complaint the recipient opened: a business or its local franchise replying to
+          a complaint with an apology or a make-good, request received auto-replies, replies from
           support agents, 'reply above this line' threads, chat transcripts, case updates and closures, and
           ratings of how that ticket was handled.
         not_for: Order status updates without a support case, general product surveys, refunds already issued (receipt), promotions (marketing).
@@ -284,7 +287,8 @@ questions:
         not_for: >-
           Legitimate marketing from a business the recipient has used; payment, e-signature, diploma or disbursement
           platforms acting for a business or school the recipient deals with, where the body names that business, a
-          reference number or property the recipient knows; bulk mail a real organization sends from its own
+          reference number or property the recipient knows; a named employee answering a complaint or order problem the
+          recipient reported, even from a free-mail address (support_ticket); bulk mail a real organization sends from its own
           domain, such as a government agency writing from its .gov address (newsletter or marketing); a short
           automated reply about an inquiry, intake or call the recipient made; a bare or garbled system message
           sent from a real company's own domain.
@@ -413,7 +417,9 @@ questions:
         .gov address or a company from its own domain, even when the content is promotional or political or
         links to the organization's other sites. Also a law firm or small business writing from its trade-name
         domain to follow up on an inquiry, with no payment, prize or login request; and a bare or garbled system
-        message from a real company's own domain that asks for nothing. Also a person with an
+        message from a real company's own domain that asks for nothing. Also a reply to a complaint or order problem
+        the recipient reported that apologizes and offers to make it right, even from a free-mail address, when it asks for
+        no payment, password or link click. Also a person with an
         ordinary name and address sharing only a link to a well-known store or site.
 
 # The label for mail no rule labels, by its most likely email_type. spam_scam has none, so mail Jev types as
